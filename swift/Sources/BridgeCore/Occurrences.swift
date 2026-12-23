@@ -37,7 +37,7 @@ public enum OccurrenceDate: Equatable {
     }
 
     /// A range that contains every occurrence starting at this date.
-    public func searchRange(calendar: Calendar = .current) -> (start: Date, end: Date)? {
+    public func searchRange(calendar: Calendar = Calendar(identifier: .gregorian)) -> (start: Date, end: Date)? {
         let day: TimeInterval = 24 * 60 * 60
         let start: Date?
         switch self {
@@ -59,7 +59,7 @@ public enum OccurrenceDate: Equatable {
 }
 
 /// The index of the one occurrence that starts at `wanted`. None or several is an error, never a guess.
-public func occurrenceIndex(in candidates: [(start: Date, isAllDay: Bool)], wanted: OccurrenceDate, id: String, calendar: Calendar = .current) throws -> Int {
+public func occurrenceIndex(in candidates: [(start: Date, isAllDay: Bool)], wanted: OccurrenceDate, id: String, calendar: Calendar = Calendar(identifier: .gregorian)) throws -> Int {
     let matches = candidates.indices.filter { wanted.matches(start: candidates[$0].start, isAllDay: candidates[$0].isAllDay, calendar: calendar) }
     guard matches.count == 1 else {
         throw occurrenceError(matches.isEmpty ? 404 : 409, "\(matches.isEmpty ? "No event" : "More than one event") with ID '\(id)' starts at that occurrenceDate; nothing was changed. \(howToName)")
