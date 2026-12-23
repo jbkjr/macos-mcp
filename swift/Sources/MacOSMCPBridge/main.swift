@@ -358,7 +358,7 @@ class EventKitManager {
             guard let event = first else {
                 throw NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Event with ID '\(id)' not found."])
             }
-            try requireOccurrence(repeats: event.hasRecurrenceRules || event.isDetached, id: id)
+            try requireOccurrence(repeats: event.repeats, id: id)
             return event
         }
         let wanted = try parseOccurrenceDate(dateString)
@@ -1024,6 +1024,9 @@ extension EKReminder {
 }
 
 extension EKEvent {
+    /// An occurrence edited on its own is detached and may carry no rules, but still belongs to the series.
+    var repeats: Bool { hasRecurrenceRules || isDetached }
+
     func toJSON() -> EventJSON {
         let eventTimeZone = self.timeZone ?? TimeZone.current
         let includeTime = !self.isAllDay
@@ -1038,7 +1041,7 @@ extension EKEvent {
             location: self.location,
             url: self.url?.absoluteString,
             isAllDay: self.isAllDay,
-            isRecurring: self.hasRecurrenceRules
+            isRecurring: self.repeats
         )
     }
 }
