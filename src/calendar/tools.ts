@@ -32,6 +32,9 @@ export const createCalendarEventSchema = strictObject({
 
 export const updateCalendarEventSchema = strictObject({
   id: z.string().describe('The unique identifier of the event to update'),
+  occurrenceDate: z.string().optional().describe(
+    'Required for a repeating event (isRecurring): the startDate list_calendar_events shows for the one occurrence to update. The rest of the series is untouched.'
+  ),
   title: z.string().optional().describe('New title for the event'),
   startDate: z.string().optional().describe("New start date and time (format: 'YYYY-MM-DD HH:mm:ss' or ISO 8601)"),
   endDate: z.string().optional().describe("New end date and time (format: 'YYYY-MM-DD HH:mm:ss' or ISO 8601)"),
@@ -44,4 +47,7 @@ export const updateCalendarEventSchema = strictObject({
 
 export const deleteCalendarEventSchema = strictObject({
   id: z.string().describe('The unique identifier of the event to delete'),
+  occurrenceDate: z.string().optional().describe(
+    'Required for a repeating event (isRecurring): the startDate list_calendar_events shows for the one occurrence to delete. The rest of the series is untouched.'
+  ),
 });

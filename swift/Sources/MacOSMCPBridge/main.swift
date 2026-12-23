@@ -10,7 +10,7 @@ struct ErrorOutput: Codable { let status = "error"; let message: String }
 
 // Calendar Models
 struct CalendarJSON: Codable { let id: String, title: String, sourceId: String, sourceTitle: String }
-struct EventJSON: Codable { let id: String, title: String, calendar: String, startDate: String, endDate: String, notes: String?, location: String?, url: String?, isAllDay: Bool }
+struct EventJSON: Codable { let id: String, title: String, calendar: String, startDate: String, endDate: String, notes: String?, location: String?, url: String?, isAllDay: Bool, isRecurring: Bool }
 struct EventsReadResult: Codable { let calendars: [CalendarJSON]; let events: [EventJSON] }
 struct DeleteResult: Codable { let id: String; let deleted = true }
 
@@ -350,10 +350,26 @@ class EventKitManager {
         return event.toJSON()
     }
 
-    func updateEvent(id: String, title: String?, calendarName: String?, startDateString: String?, endDateString: String?, notes: String?, location: String?, urlString: String?, isAllDay: Bool?) throws -> EventJSON {
-        guard let event = eventStore.event(withIdentifier: id) else {
-            throw NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Event with ID '\(id)' not found."])
+    /// The exact event a write applies to. `event(withIdentifier:)` returns the first
+    /// occurrence of a repeating event, so those need an occurrence date.
+    private func eventForWriting(id: String, occurrenceDateString: String?) throws -> EKEvent {
+        let first = eventStore.event(withIdentifier: id)
+        guard let dateString = occurrenceDateString else {
+            guard let event = first else {
+                throw NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Event with ID '\(id)' not found."])
+            }
+            try requireOccurrence(repeats: event.hasRecurrenceRules || event.isDetached, id: id)
+            return event
         }
+        let wanted = try parseOccurrenceDate(dateString)
+        let day: TimeInterval = 24 * 60 * 60
+        let predicate = eventStore.predicateForEvents(withStart: wanted.addingTimeInterval(-day), end: wanted.addingTimeInterval(2 * day), calendars: first.map { [$0.calendar] })
+        let candidates = eventStore.events(matching: predicate).filter { $0.eventIdentifier == id }
+        return candidates[try occurrenceIndex(in: candidates.map { (start: $0.startDate, isAllDay: $0.isAllDay) }, wanted: wanted, id: id)]
+    }
+
+    func updateEvent(id: String, occurrenceDateString: String?, title: String?, calendarName: String?, startDateString: String?, endDateString: String?, notes: String?, location: String?, urlString: String?, isAllDay: Bool?) throws -> EventJSON {
+        let event = try eventForWriting(id: id, occurrenceDateString: occurrenceDateString)
 
         if let newTitle = title { event.title = newTitle }
         if let newCalendar = calendarName { event.calendar = try findCalendar(named: newCalendar) }
@@ -387,10 +403,8 @@ class EventKitManager {
         return event.toJSON()
     }
 
-    func deleteEvent(id: String) throws {
-        guard let event = eventStore.event(withIdentifier: id) else {
-            throw NSError(domain: "", code: 404, userInfo: [NSLocalizedDescriptionKey: "Event with ID '\(id)' not found."])
-        }
+    func deleteEvent(id: String, occurrenceDateString: String?) throws {
+        let event = try eventForWriting(id: id, occurrenceDateString: occurrenceDateString)
         try eventStore.remove(event, span: .thisEvent, commit: true)
     }
 
@@ -1023,7 +1037,8 @@ extension EKEvent {
             notes: self.notes,
             location: self.location,
             url: self.url?.absoluteString,
-            isAllDay: self.isAllDay
+            isAllDay: self.isAllDay,
+            isRecurring: self.hasRecurrenceRules
         )
     }
 }
@@ -1184,6 +1199,7 @@ func main() {
             case "update-event":
                 let event = try manager.updateEvent(
                     id: try requireArg("id"),
+                    occurrenceDateString: parser.get("occurrenceDate"),
                     title: parser.get("title"),
                     calendarName: parser.get("targetCalendar"),
                     startDateString: parser.get("startDate"),
@@ -1196,7 +1212,7 @@ func main() {
                 try outputResult(event)
             case "delete-event":
                 let id = try requireArg("id")
-                try manager.deleteEvent(id: id)
+                try manager.deleteEvent(id: id, occurrenceDateString: parser.get("occurrenceDate"))
                 try outputResult(DeleteResult(id: id))
 
             // Reminder actions

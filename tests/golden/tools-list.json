@@ -261,6 +261,10 @@
             "type": "string",
             "description": "The unique identifier of the event to update"
           },
+          "occurrenceDate": {
+            "description": "Required for a repeating event (isRecurring): the startDate list_calendar_events shows for the one occurrence to update. The rest of the series is untouched.",
+            "type": "string"
+          },
           "title": {
             "description": "New title for the event",
             "type": "string"
@@ -313,6 +317,10 @@
           "id": {
             "type": "string",
             "description": "The unique identifier of the event to delete"
+          },
+          "occurrenceDate": {
+            "description": "Required for a repeating event (isRecurring): the startDate list_calendar_events shows for the one occurrence to delete. The rest of the series is untouched.",
+            "type": "string"
           }
         },
         "required": [

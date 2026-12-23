@@ -95,6 +95,6 @@ export function registerCalendarTools(server: McpServer): void {
       description: 'Delete a calendar event by ID',
       inputSchema: deleteCalendarEventSchema,
     },
-    wrapToolHandler(async (params) => service.deleteEvent(params.id))
+    wrapToolHandler(async (params) => service.deleteEvent(params.id, params.occurrenceDate))
   );
 }

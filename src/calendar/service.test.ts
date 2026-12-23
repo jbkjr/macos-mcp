@@ -187,6 +187,19 @@ describe('CalendarService', () => {
       expect(result).toEqual(mockEvent);
     });
 
+    it('should name the occurrence of a repeating event', async () => {
+      executeCliMock.mockResolvedValue({});
+
+      await service.updateEvent('evt-1', { occurrenceDate: '2026-12-23T20:00:00+01:00', title: 'Moved' });
+
+      expect(executeCliMock).toHaveBeenCalledWith([
+        '--action', 'update-event',
+        '--id', 'evt-1',
+        '--occurrenceDate', '2026-12-23T20:00:00+01:00',
+        '--title', 'Moved',
+      ]);
+    });
+
     it('should include all update fields', async () => {
       executeCliMock.mockResolvedValue({});
 
@@ -225,6 +238,18 @@ describe('CalendarService', () => {
 
       expect(executeCliMock).toHaveBeenCalledWith(['--action', 'delete-event', '--id', 'evt-1']);
       expect(result).toEqual(mockResult);
+    });
+
+    it('should name the occurrence of a repeating event', async () => {
+      executeCliMock.mockResolvedValue({ id: 'evt-1', deleted: true });
+
+      await service.deleteEvent('evt-1', '2026-12-23T20:00:00+01:00');
+
+      expect(executeCliMock).toHaveBeenCalledWith([
+        '--action', 'delete-event',
+        '--id', 'evt-1',
+        '--occurrenceDate', '2026-12-23T20:00:00+01:00',
+      ]);
     });
   });
 });
