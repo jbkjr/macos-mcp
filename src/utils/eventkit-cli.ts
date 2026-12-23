@@ -196,8 +196,8 @@ const CALENDAR_ACTIONS = new Set([
   'read-events',
   'get-event',
   'create-event',
-  'update-event',
-  'delete-event',
+  'update-one-event',
+  'delete-one-event',
 ]);
 
 const CONTACT_ACTIONS = new Set([

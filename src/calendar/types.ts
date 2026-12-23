@@ -17,6 +17,7 @@ export interface CalendarEvent {
   location?: string;
   url?: string;
   isAllDay: boolean;
+  isRecurring: boolean;
 }
 
 export interface EventsReadResult {

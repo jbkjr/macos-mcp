@@ -180,7 +180,7 @@
     },
     {
       "name": "get_calendar_event",
-      "description": "Get a single calendar event by ID",
+      "description": "Get a single calendar event by ID. For a repeating event this is usually its first occurrence; use list_calendar_events to find the others.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -261,6 +261,10 @@
             "type": "string",
             "description": "The unique identifier of the event to update"
           },
+          "occurrenceDate": {
+            "description": "Required for a repeating event (isRecurring): the startDate from the list_calendar_events row of the one occurrence to update, copied exactly, offset included. The rest of the series is untouched.",
+            "type": "string"
+          },
           "title": {
             "description": "New title for the event",
             "type": "string"
@@ -274,7 +278,7 @@
             "type": "string"
           },
           "targetCalendar": {
-            "description": "Move event to a different calendar",
+            "description": "Move event to a different calendar (not for repeating events)",
             "type": "string"
           },
           "notes": {
@@ -313,6 +317,10 @@
           "id": {
             "type": "string",
             "description": "The unique identifier of the event to delete"
+          },
+          "occurrenceDate": {
+            "description": "Required for a repeating event (isRecurring): the startDate from the list_calendar_events row of the one occurrence to delete, copied exactly, offset included. The rest of the series is untouched.",
+            "type": "string"
           }
         },
         "required": [

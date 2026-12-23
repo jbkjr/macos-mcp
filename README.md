@@ -42,8 +42,8 @@ Replace `/path/to/macos-mcp` with the actual path where you cloned the repositor
 - `list_calendar_events` - List events (filters: calendar, search, date range)
 - `get_calendar_event` - Get single event by ID
 - `create_calendar_event` - Create event
-- `update_calendar_event` - Update event by ID
-- `delete_calendar_event` - Delete event by ID
+- `update_calendar_event` - Update event by ID (repeating events: one occurrence, named by `occurrenceDate`)
+- `delete_calendar_event` - Delete event by ID (repeating events: one occurrence, named by `occurrenceDate`)
 
 ### Reminders (9 tools)
 - `list_reminder_lists` - List all reminder lists

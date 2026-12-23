@@ -32,10 +32,13 @@ export const createCalendarEventSchema = strictObject({
 
 export const updateCalendarEventSchema = strictObject({
   id: z.string().describe('The unique identifier of the event to update'),
+  occurrenceDate: z.string().optional().describe(
+    'Required for a repeating event (isRecurring): the startDate from the list_calendar_events row of the one occurrence to update, copied exactly, offset included. The rest of the series is untouched.'
+  ),
   title: z.string().optional().describe('New title for the event'),
   startDate: z.string().optional().describe("New start date and time (format: 'YYYY-MM-DD HH:mm:ss' or ISO 8601)"),
   endDate: z.string().optional().describe("New end date and time (format: 'YYYY-MM-DD HH:mm:ss' or ISO 8601)"),
-  targetCalendar: z.string().optional().describe('Move event to a different calendar'),
+  targetCalendar: z.string().optional().describe('Move event to a different calendar (not for repeating events)'),
   notes: z.string().optional().describe('New notes for the event'),
   location: z.string().optional().describe('New location for the event'),
   url: z.string().optional().describe('New URL for the event (empty string to remove)'),
@@ -44,4 +47,7 @@ export const updateCalendarEventSchema = strictObject({
 
 export const deleteCalendarEventSchema = strictObject({
   id: z.string().describe('The unique identifier of the event to delete'),
+  occurrenceDate: z.string().optional().describe(
+    'Required for a repeating event (isRecurring): the startDate from the list_calendar_events row of the one occurrence to delete, copied exactly, offset included. The rest of the series is untouched.'
+  ),
 });
