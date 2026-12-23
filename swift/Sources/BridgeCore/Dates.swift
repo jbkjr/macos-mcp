@@ -173,7 +173,7 @@ public enum DueDateChange {
 }
 
 /// `parseDateComponents` rolls impossible values forward (Feb 30 becomes Mar 2, 24:30 the next day) and reads "26-03-20" as year 26.
-private func hasRealCalendarDate(_ value: String) -> Bool {
+func hasRealCalendarDate(_ value: String) -> Bool {
     let pattern = #"^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ](\d{1,2}))?(?!\d)"#
     guard let regex = try? NSRegularExpression(pattern: pattern),
           let match = regex.firstMatch(in: value, range: NSRange(value.startIndex..., in: value)),

@@ -115,7 +115,7 @@ export class CalendarService {
       isAllDay?: boolean;
     }
   ): Promise<CalendarEvent> {
-    const args = ['--action', 'update-event', '--id', id];
+    const args = ['--action', 'update-one-event', '--id', id];
     addOptionalArgs(args, updates, {
       occurrenceDate: '--occurrenceDate',
       title: '--title',
@@ -131,7 +131,7 @@ export class CalendarService {
   }
 
   async deleteEvent(id: string, occurrenceDate?: string): Promise<DeleteResult> {
-    const args = ['--action', 'delete-event', '--id', id];
+    const args = ['--action', 'delete-one-event', '--id', id];
     addOptionalArgs(args, { occurrenceDate }, { occurrenceDate: '--occurrenceDate' });
     return executeCli<DeleteResult>(args);
   }

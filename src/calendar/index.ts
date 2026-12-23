@@ -62,7 +62,7 @@ export function registerCalendarTools(server: McpServer): void {
   server.registerTool(
     'get_calendar_event',
     {
-      description: 'Get a single calendar event by ID',
+      description: 'Get a single calendar event by ID. For a repeating event this is usually its first occurrence; use list_calendar_events to find the others.',
       inputSchema: getCalendarEventSchema,
     },
     wrapToolHandler(async (params) => service.getEvent(params.id))

@@ -180,7 +180,7 @@ describe('CalendarService', () => {
       const result = await service.updateEvent('evt-1', { title: 'Updated Meeting' });
 
       expect(executeCliMock).toHaveBeenCalledWith([
-        '--action', 'update-event',
+        '--action', 'update-one-event',
         '--id', 'evt-1',
         '--title', 'Updated Meeting',
       ]);
@@ -193,7 +193,7 @@ describe('CalendarService', () => {
       await service.updateEvent('evt-1', { occurrenceDate: '2026-12-23T20:00:00+01:00', title: 'Moved' });
 
       expect(executeCliMock).toHaveBeenCalledWith([
-        '--action', 'update-event',
+        '--action', 'update-one-event',
         '--id', 'evt-1',
         '--occurrenceDate', '2026-12-23T20:00:00+01:00',
         '--title', 'Moved',
@@ -215,7 +215,7 @@ describe('CalendarService', () => {
       });
 
       expect(executeCliMock).toHaveBeenCalledWith([
-        '--action', 'update-event',
+        '--action', 'update-one-event',
         '--id', 'evt-1',
         '--title', 'New Title',
         '--startDate', '2025-01-26',
@@ -236,7 +236,7 @@ describe('CalendarService', () => {
 
       const result = await service.deleteEvent('evt-1');
 
-      expect(executeCliMock).toHaveBeenCalledWith(['--action', 'delete-event', '--id', 'evt-1']);
+      expect(executeCliMock).toHaveBeenCalledWith(['--action', 'delete-one-event', '--id', 'evt-1']);
       expect(result).toEqual(mockResult);
     });
 
@@ -246,7 +246,7 @@ describe('CalendarService', () => {
       await service.deleteEvent('evt-1', '2026-12-23T20:00:00+01:00');
 
       expect(executeCliMock).toHaveBeenCalledWith([
-        '--action', 'delete-event',
+        '--action', 'delete-one-event',
         '--id', 'evt-1',
         '--occurrenceDate', '2026-12-23T20:00:00+01:00',
       ]);
